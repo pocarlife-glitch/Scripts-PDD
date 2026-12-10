@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Мои скрипты продаж</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <h1>Скрипты<span>·</span><b id="bn"></b></h1>
+      <div class="row">
+        <div class="seg" role="group" aria-label="Раздел">
+          <button id="tab-list" aria-pressed="true">Скрипты</button>
+          <button id="tab-flow" aria-pressed="false">Сценарий</button>
+        </div>
+        <div class="seg" role="group" aria-label="Язык">
+          <button id="lang-ru" aria-pressed="true">RU</button>
+          <button id="lang-kz" aria-pressed="false">KZ</button>
+        </div>
+      </div>
+    </div>
+    <div class="search" id="search-row">
+      <input id="q" type="search" placeholder="Слово: онлайн, оффлайн, тесты, дорого, зум…" autocomplete="off" aria-label="Поиск скрипта">
+    </div>
+    <div class="hint" id="hint">Введите слово и нажмите Enter — первый скрипт скопируется сам.</div>
+    <div class="chips" id="chips"></div>
+    <div class="row"><button class="chip" id="open-set" type="button">⚙ Мои данные</button></div>
+    <div class="card" id="set" hidden>
+      <label>Ваше имя (автор и подпись в скриптах)<br><input id="s-name" type="text" placeholder="Например: Алия" style="width:100%;font:1rem var(--body);padding:8px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)"></label>
+      <label>Ваша реферальная ссылка<br><input id="s-ref" type="url" placeholder="https://..." style="width:100%;font:1rem var(--body);padding:8px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)"></label>
+      <div class="row"><button class="btn" id="s-save" type="button">Сохранить</button><span class="hint">Подставляется во все скрипты вместо старого имени и ссылки. Данные хранятся только в вашем браузере.</span></div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="wrap" id="list"></div>
+  <div class="wrap" id="flow" hidden></div>
+</main>
+<footer class="wrap hint" style="padding-block:0 32px">Автор: <b id="fa"></b></footer>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
