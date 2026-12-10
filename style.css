@@ -52,3 +52,4 @@ details .card{margin-top:8px}
 .note{font-size:.82rem;color:var(--muted);border-left:3px solid var(--warn);padding:6px 10px;background:var(--surface);border-radius:0 8px 8px 0}
 .flow-num{display:inline-block;min-width:1.6em;color:var(--accent)}
 @media (prefers-reduced-motion:no-preference){.btn{transition:background .15s}}
+#open-set, #set { display: none !important; }
