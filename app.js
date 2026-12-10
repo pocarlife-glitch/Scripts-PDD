@@ -1,5 +1,5 @@
 const OLD_REF = "https://avtomektep.kz/?ref=8wle.t9UOasc6O_Z09JKx";
-let SET = {name:"", ref:""};
+let SET = {name:"Ансар", ref:"https://pocarlife-glitch.github.io/Scripts-PDD/"};
 try { SET = Object.assign(SET, JSON.parse(localStorage.getItem("my-scripts-settings") || "{}")); } catch (e) {}
 function applySet(t){
   return t.split(OLD_REF).join(SET.ref || "[ваша ссылка]").replace(/Жасұлан|Жасулан/g, SET.name || "[Ваше имя]");
