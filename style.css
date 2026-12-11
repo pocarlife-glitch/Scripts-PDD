@@ -53,5 +53,5 @@ details .card{margin-top:8px}
 .flow-num{display:inline-block;min-width:1.6em;color:var(--accent)}
 @media (prefers-reduced-motion:no-preference){.btn{transition:background .15s}}
 #open-set, #set { display: none !important; }
-.logo{height:auto;width:min(100%,700px);margin-right:0}
+.logo{height:auto;width:min(100%,500px);margin-right:0}
 h1{display:flex;align-items:center}
