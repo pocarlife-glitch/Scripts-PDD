@@ -1,5 +1,5 @@
 const OLD_REF = "https://avtomektep.kz/?ref=8wle.t9UOasc6O_Z09JKx";
-let SET = {name:"Ансар", ref:"https://pocarlife-glitch.github.io/Scripts-PDD/"};
+let SET = {name:"", ref:""};
 try { SET = Object.assign(SET, JSON.parse(localStorage.getItem("my-scripts-settings") || "{}")); } catch (e) {}
 function applySet(t){
   return t.split(OLD_REF).join(SET.ref || "[ваша ссылка]").replace(/Жасұлан|Жасулан/g, SET.name || "[Ваше имя]");
@@ -13,18 +13,8 @@ function paintBrand(){
 const E = DATA.entries, byId = Object.fromEntries(E.map(e => [e.id, e]));
 let lang = "ru";
 try { lang = localStorage.getItem("my-scripts-lang") || "ru"; } catch (e) {}
-const QUICK = ["привет","онлайн","оффлайн","цены","вождение","всё включено","тесты","сертификат","экзамен","дорого","подумаю","закрытие","договор","доступ","зум","bc1","мото","трактор"];
 
-const norm = s => s.toLowerCase().replace(/ё/g,"е").replace(/офф/g,"оф").replace(/[«»"]/g,"").trim();
 function textOf(e){ return applySet((lang === "kz" && e.kz) ? e.kz : e.ru); }
-function score(e, q){
-  if (!q) return 1;
-  const hay = norm(e.title + " " + e.keys + " " + e.group);
-  const words = norm(q).split(/\s+/).filter(Boolean);
-  let s = 0;
-  for (const w of words){ if (!hay.includes(w)) return 0; s += norm(e.title).includes(w) ? 3 : 1; }
-  return s;
-}
 async function copy(text, btn){
   let ok = false;
   try { await navigator.clipboard.writeText(text); ok = true; } catch (err) {}
@@ -38,9 +28,9 @@ async function copy(text, btn){
   btn.classList.toggle("done", ok);
   setTimeout(() => { btn.textContent = "Копировать"; btn.classList.remove("done"); }, 1800);
 }
-function card(e, hit){
+function card(e){
   const el = document.createElement("article");
-  el.className = "card" + (hit ? " hit" : "");
+  el.className = "card";
   const noKz = lang === "kz" && !e.kz;
   el.innerHTML = `<div class="card-head"><h3></h3></div><pre class="msg"></pre>
     <div class="row"><button class="btn">Копировать</button><button class="btn ghost more">Показать целиком</button>${noKz ? '<span class="hint">Только на русском</span>' : ""}</div>`;
@@ -51,17 +41,28 @@ function card(e, hit){
   more.addEventListener("click", () => { el.classList.toggle("open"); more.textContent = el.classList.contains("open") ? "Свернуть" : "Показать целиком"; });
   return el;
 }
-function renderList(){
-  const q = document.getElementById("q").value;
-  const list = document.getElementById("list"); list.innerHTML = "";
-  let items = E.map(e => [e, score(e, q)]).filter(x => x[1] > 0);
-  if (q) items.sort((a, b) => b[1] - a[1]);
-  if (!items.length){ list.innerHTML = '<p class="empty">Ничего не нашлось. Попробуйте другое слово: «цена», «онлайн», «экзамен».</p>'; return; }
-  let last = null;
-  items.forEach(([e], i) => {
-    if (!q && e.group !== last){ const h = document.createElement("p"); h.className = "group-title"; h.textContent = e.group; list.appendChild(h); last = e.group; }
-    list.appendChild(card(e, q && i === 0));
+const GROUPS = [...new Set(E.map(e => e.group))];
+let group = GROUPS[0];
+try { const g = localStorage.getItem("my-scripts-group"); if (GROUPS.includes(g)) group = g; } catch (e) {}
+function renderCats(){
+  const nav = document.getElementById("cats"); nav.innerHTML = "";
+  GROUPS.forEach(g => {
+    const b = document.createElement("button"); b.type = "button"; b.className = "cat";
+    b.setAttribute("aria-pressed", g === group);
+    const s = document.createElement("span"); s.textContent = g;
+    const n = document.createElement("span"); n.className = "n"; n.textContent = E.filter(e => e.group === g).length;
+    b.append(s, n);
+    b.addEventListener("click", () => {
+      group = g; try { localStorage.setItem("my-scripts-group", g); } catch (e) {}
+      renderCats(); renderList(); window.scrollTo({top: 0});
+    });
+    nav.appendChild(b);
   });
+}
+function renderList(){
+  const list = document.getElementById("list"); list.innerHTML = "";
+  const h = document.createElement("p"); h.className = "group-title"; h.textContent = group; list.appendChild(h);
+  E.filter(e => e.group === group).forEach(e => list.appendChild(card(e)));
   const n = document.createElement("p"); n.className = "note";
   n.textContent = "Цены и график на 23.10.2026. Перед отправкой сверяйте с рабочей группой: график Алматы, цену BC1, вождение 4+1 и стаж для DE.";
   list.appendChild(n);
@@ -92,26 +93,24 @@ function setTab(t){
   document.getElementById("tab-list").setAttribute("aria-pressed", !flow);
   document.getElementById("tab-flow").setAttribute("aria-pressed", flow);
   document.getElementById("list").hidden = flow; document.getElementById("flow").hidden = !flow;
-  ["search-row","hint","chips"].forEach(id => document.getElementById(id).hidden = flow);
+  document.getElementById("cats").hidden = flow;
 }
-const chips = document.getElementById("chips");
-QUICK.forEach(w => { const c = document.createElement("button"); c.className = "chip"; c.textContent = w;
-  c.addEventListener("click", () => { document.getElementById("q").value = w; renderList(); }); chips.appendChild(c); });
-const qi = document.getElementById("q");
-qi.addEventListener("input", renderList);
-qi.addEventListener("keydown", ev => { if (ev.key === "Enter"){ ev.preventDefault(); const b = document.querySelector("#list .card .btn"); if (b) b.click(); } });
 document.getElementById("lang-ru").onclick = () => setLang("ru");
 document.getElementById("lang-kz").onclick = () => setLang("kz");
 document.getElementById("tab-list").onclick = () => setTab("list");
 document.getElementById("tab-flow").onclick = () => setTab("flow");
 document.getElementById("open-set").onclick = () => {
-  const p = document.getElementById("set"); p.hidden = !p.hidden;
+  const p = document.getElementById("set"); p.hidden = !p.hidden; fitNav();
   document.getElementById("s-name").value = SET.name; document.getElementById("s-ref").value = SET.ref;
 };
 document.getElementById("s-save").onclick = () => {
   SET.name = document.getElementById("s-name").value.trim(); SET.ref = document.getElementById("s-ref").value.trim();
   try { localStorage.setItem("my-scripts-settings", JSON.stringify(SET)); } catch (e) {}
-  document.getElementById("set").hidden = true; paintBrand(); renderList(); renderFlow();
+  document.getElementById("set").hidden = true; paintBrand(); renderList(); renderFlow(); fitNav();
 };
+function fitNav(){ document.documentElement.style.setProperty("--hh", document.querySelector("header").offsetHeight + "px"); }
+addEventListener("resize", fitNav);
 paintBrand();
+renderCats();
+fitNav();
 setLang(lang === "kz" ? "kz" : "ru");
