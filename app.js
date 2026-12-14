@@ -41,28 +41,75 @@ function card(e){
   more.addEventListener("click", () => { el.classList.toggle("open"); more.textContent = el.classList.contains("open") ? "Свернуть" : "Показать целиком"; });
   return el;
 }
-const GROUPS = [...new Set(E.map(e => e.group))];
-let group = GROUPS[0];
-try { const g = localStorage.getItem("my-scripts-group"); if (GROUPS.includes(g)) group = g; } catch (e) {}
+const G = names => e => names.includes(e.group);
+const I = ids => e => ids.includes(e.id);
+const ONLINE = ["promo25_online","online","online_steps","bc1_online","zoom","dist_only","where_what"];
+const OFFLINE = ["promo25_offline","offline_alm","offline_shym","offline_how","offline_ast_full","offline_ridder","offline_partner","bc1_both"];
+const CAT_A = ["cat_a","cat_a1","moto_a_moped","moto","moto_drive","b_a1"];
+const CAT_B = ["cat_b","cat_be","b_b1","b_a1","e_cat","cat_bc1","bc1_online","bc1_both","t_profi","promo25_bc1"];
+const CAT_C = ["cat_c","cat_c1","cat_ce","cat_c1e","ce_only","cede","e_cat","cat_bc1","bc1_online","bc1_both","t_profi","promo25_bc1"];
+const CAT_D = ["cat_d","cat_d1","cat_d1e","cat_de","d1","cede","e_cat"];
+const CAT_OTHER = ["tractor","instructor","adr"];
+const MENU = [
+  {name:"Онлайн", test: I(ONLINE)},
+  {name:"Офлайн", test: I(OFFLINE)},
+  {name:"Категории", test: G(["Категории","Доп. услуги"]), sub:[
+    {name:"A · A1", test: I(CAT_A)},
+    {name:"B · B1 · BE", test: I(CAT_B)},
+    {name:"C · C1 · CE · C1E", test: I(CAT_C)},
+    {name:"D · D1 · DE · D1E", test: I(CAT_D)},
+    {name:"Другое", test: I(CAT_OTHER)}
+  ]},
+  {name:"Тарифы", test: G(["Тарифы"])},
+  {name:"Начало и вопросы", test: G(["Начало","Вопросы"])},
+  {name:"Возражения", test: G(["Возражения"])},
+  {name:"Закрытие и дожим", test: G(["Закрытие","Дожим","Продажи"])},
+  {name:"После оплаты", test: G(["После оплаты"])},
+  {name:"Вождение", test: G(["Вождение"])},
+  {name:"Avtomektep", test: G(["Avtomektep"])}
+];
+const GROUP_ORDER = [...new Set(E.map(e => e.group))];
+let current = MENU[0].name, subCur = "Все";
+try {
+  const m = localStorage.getItem("my-scripts-menu"), s = localStorage.getItem("my-scripts-sub") || "Все";
+  const top = MENU.find(x => x.name === m);
+  if (top){ current = m; if (top.sub && top.sub.some(x => x.name === s)) subCur = s; }
+} catch (e) {}
+function activeTest(){
+  const m = MENU.find(x => x.name === current);
+  if (m.sub){ const s = m.sub.find(x => x.name === subCur); if (s) return s.test; }
+  return m.test;
+}
+function pick(top, sub){
+  current = top; subCur = sub;
+  try { localStorage.setItem("my-scripts-menu", top); localStorage.setItem("my-scripts-sub", sub); } catch (e) {}
+  renderCats(); renderList(); window.scrollTo({top: 0});
+}
+function catBtn(label, count, active, onclick){
+  const b = document.createElement("button"); b.type = "button"; b.className = "cat";
+  b.setAttribute("aria-pressed", active);
+  const s = document.createElement("span"); s.textContent = label;
+  const n = document.createElement("span"); n.className = "n"; n.textContent = count;
+  b.append(s, n); b.addEventListener("click", onclick);
+  return b;
+}
 function renderCats(){
   const nav = document.getElementById("cats"); nav.innerHTML = "";
-  GROUPS.forEach(g => {
-    const b = document.createElement("button"); b.type = "button"; b.className = "cat";
-    b.setAttribute("aria-pressed", g === group);
-    const s = document.createElement("span"); s.textContent = g;
-    const n = document.createElement("span"); n.className = "n"; n.textContent = E.filter(e => e.group === g).length;
-    b.append(s, n);
-    b.addEventListener("click", () => {
-      group = g; try { localStorage.setItem("my-scripts-group", g); } catch (e) {}
-      renderCats(); renderList(); window.scrollTo({top: 0});
-    });
-    nav.appendChild(b);
+  MENU.forEach(m => {
+    nav.appendChild(catBtn(m.name, E.filter(m.test).length, m.name === current && subCur === "Все", () => pick(m.name, "Все")));
+    if (m.sub){
+      m.sub.forEach(s => nav.appendChild(catBtn("↳ " + s.name, E.filter(s.test).length, m.name === current && subCur === s.name, () => pick(m.name, s.name))));
+    }
   });
 }
 function renderList(){
   const list = document.getElementById("list"); list.innerHTML = "";
-  const h = document.createElement("p"); h.className = "group-title"; h.textContent = group; list.appendChild(h);
-  E.filter(e => e.group === group).forEach(e => list.appendChild(card(e)));
+  const items = E.filter(activeTest()).sort((a, b) => GROUP_ORDER.indexOf(a.group) - GROUP_ORDER.indexOf(b.group));
+  let last = null;
+  items.forEach(e => {
+    if (e.group !== last){ const h = document.createElement("p"); h.className = "group-title"; h.textContent = e.group; list.appendChild(h); last = e.group; }
+    list.appendChild(card(e));
+  });
   const n = document.createElement("p"); n.className = "note";
   n.textContent = "Цены и график на 23.10.2026. Перед отправкой сверяйте с рабочей группой: график Алматы, цену BC1, вождение 4+1 и стаж для DE.";
   list.appendChild(n);
